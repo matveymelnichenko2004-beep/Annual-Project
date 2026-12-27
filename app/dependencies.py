@@ -3,21 +3,21 @@ from typing import Annotated
 import jwt
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
-from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import Session
 
 from app.db import get_session
 from app.models.user import User
 from app.security import decode_access_token
 
 
-DB = Annotated[AsyncSession, Depends(get_session)]
+DB = Annotated[Session, Depends(get_session)]
 
 oauth2_scheme = OAuth2PasswordBearer(
     tokenUrl="auth/login"
 )
 
 
-async def current_user(
+def current_user(
     db: DB,
     token: Annotated[str, Depends(oauth2_scheme)]
 ) -> User:
@@ -33,7 +33,7 @@ async def current_user(
     except jwt.InvalidTokenError:
         raise credentials_exception
 
-    user = await db.get(User, user_id)
+    user = db.get(User, user_id)
 
     if user is None:
         raise credentials_exception

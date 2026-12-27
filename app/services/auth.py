@@ -1,7 +1,6 @@
-from fastapi.concurrency import run_in_threadpool
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import Session
 
 from app.models.user import User
 from app.schemas.auth import UserCreate
@@ -16,23 +15,21 @@ class InvalidCredentialsError(Exception):
     pass
 
 
-async def get_user_by_email(
-    db: AsyncSession,
+def get_user_by_email(
+    db: Session,
     email: str
 ) -> User | None:
     stmt = select(User).where(
         User.email == email.strip().lower()
     )
-    return await db.scalar(stmt)
+    return db.scalar(stmt)
 
 
-async def register_user(
-    db: AsyncSession,
+def register_user(
+    db: Session,
     data: UserCreate
 ) -> User:
-    hashed_password = await run_in_threadpool(
-        hash_password, data.password
-    )
+    hashed_password = hash_password(data.password)
 
     user = User(
         email=data.email.lower(),
@@ -43,9 +40,9 @@ async def register_user(
     db.add(user)
 
     try:
-        await db.commit()
+        db.commit()
     except IntegrityError as exc:
-        await db.rollback()
+        db.rollback()
 
         if getattr(exc.orig, "sqlstate", None) == "23505":
             raise EmailAlreadyRegisteredError() from exc
@@ -55,18 +52,17 @@ async def register_user(
     return user
 
 
-async def authenticate_user(
-    db: AsyncSession,
+def authenticate_user(
+    db: Session,
     email: str,
     password: str
 ) -> User:
-    user = await get_user_by_email(db, email)
+    user = get_user_by_email(db, email)
 
     if user is None:
         raise InvalidCredentialsError()
 
-    is_valid = await run_in_threadpool(
-        verify_password,
+    is_valid = verify_password(
         password,
         user.hashed_password
     )

@@ -7,7 +7,8 @@
 
 - FastAPI
 - PostgreSQL
-- SQLAlchemy (async)
+- SQLAlchemy (sync)
+- Psycopg
 - Alembic
 - Pydantic
 - JWT (PyJWT)

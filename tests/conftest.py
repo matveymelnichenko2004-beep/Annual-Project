@@ -1,15 +1,10 @@
-import asyncio
-from collections.abc import AsyncIterator, Iterator
+from collections.abc import Iterator
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import delete
+from sqlalchemy import create_engine, delete
 from sqlalchemy.engine import make_url
-from sqlalchemy.ext.asyncio import (
-    AsyncSession,
-    async_sessionmaker,
-    create_async_engine,
-)
+from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import NullPool
 
 from app.config import settings
@@ -24,36 +19,38 @@ def client() -> Iterator[TestClient]:
         settings.database_url
     ).set(database="key_rate_test")
 
-    test_engine = create_async_engine(
+    test_engine = create_engine(
         test_database_url,
         poolclass=NullPool,
     )
 
-    TestSessionLocal = async_sessionmaker(
-        test_engine,
+    TestSessionLocal = sessionmaker(
+        bind=test_engine,
+        autoflush=False,
         expire_on_commit=False,
     )
 
-    async def override_get_session() -> AsyncIterator[AsyncSession]:
-        async with TestSessionLocal() as session:
+    def override_get_session() -> Iterator[Session]:
+        with TestSessionLocal() as session:
             yield session
 
-    async def clear_users() -> None:
-        async with TestSessionLocal() as session:
-            await session.execute(delete(User))
-            await session.commit()
-
-    asyncio.run(clear_users())
-
-    app.dependency_overrides[get_session] = override_get_session
+    def clear_users() -> None:
+        with TestSessionLocal() as session:
+            session.execute(delete(User))
+            session.commit()
 
     try:
+        clear_users()
+
+        app.dependency_overrides[get_session] = override_get_session
+
         with TestClient(app) as test_client:
             yield test_client
+
     finally:
         app.dependency_overrides.pop(get_session, None)
 
         try:
-            asyncio.run(clear_users())
+            clear_users()
         finally:
-            asyncio.run(test_engine.dispose())
+            test_engine.dispose()

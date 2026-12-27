@@ -25,9 +25,9 @@ router = APIRouter(
     response_model=UserOut,
     status_code=status.HTTP_201_CREATED
 )
-async def register(data: UserCreate, db: DB):
+def register(data: UserCreate, db: DB):
     try:
-        return await register_user(db, data)
+        return register_user(db, data)
     except EmailAlreadyRegisteredError:
         raise HTTPException(
             status_code=409,
@@ -36,14 +36,14 @@ async def register(data: UserCreate, db: DB):
 
 
 @router.post("/login", response_model=Token)
-async def login(
+def login(
     form: Annotated[
         OAuth2PasswordRequestForm, Depends()
     ],
     db: DB
 ):
     try:
-        user = await authenticate_user(
+        user = authenticate_user(
             db, form.username, form.password
         )
     except InvalidCredentialsError:
@@ -59,5 +59,5 @@ async def login(
 
 
 @router.get("/me", response_model=UserOut)
-async def me(user: CurrentUser):
+def me(user: CurrentUser):
     return user
