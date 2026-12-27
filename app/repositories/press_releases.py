@@ -35,3 +35,13 @@ def create(db: Session, **fields: object) -> PressRelease:
     db.add(press_release)
     db.flush()
     return press_release
+
+
+def rates_before(db: Session, meeting_date: date) -> list[tuple[date, float]]:
+    """Только уже объявленные ставки, без меток и без текущего заседания."""
+    stmt = (
+        select(PressRelease.meeting_date, PressRelease.rate_current)
+        .where(PressRelease.meeting_date < meeting_date)
+        .order_by(PressRelease.meeting_date)
+    )
+    return [(day, rate) for day, rate in db.execute(stmt)]

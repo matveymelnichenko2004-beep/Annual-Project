@@ -12,7 +12,6 @@ from sqlalchemy import select
 from app.db import SessionLocal
 from app.models.press_release import PressRelease
 
-
 CSV_PATH = ROOT / "rosstat/parser/input/cbr_releases.csv"
 
 

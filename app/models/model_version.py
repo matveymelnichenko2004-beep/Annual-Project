@@ -1,8 +1,13 @@
+from typing import TYPE_CHECKING
+
 from sqlalchemy import Boolean, Float, Integer, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db import Base
 from app.models.mixins import CreatedAtMixin, IdMixin, UpdatedAtMixin
+
+if TYPE_CHECKING:
+    from app.models.prediction import Prediction
 
 
 class ModelVersion(Base, IdMixin, CreatedAtMixin, UpdatedAtMixin):

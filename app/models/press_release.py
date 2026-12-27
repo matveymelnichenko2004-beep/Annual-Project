@@ -1,10 +1,14 @@
 from datetime import date, datetime
+from typing import TYPE_CHECKING
 
 from sqlalchemy import Date, DateTime, Float, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db import Base
 from app.models.mixins import CreatedAtMixin, IdMixin, UpdatedAtMixin
+
+if TYPE_CHECKING:
+    from app.models.prediction import Prediction
 
 
 class PressRelease(Base, IdMixin, CreatedAtMixin, UpdatedAtMixin):

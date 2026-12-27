@@ -1,15 +1,46 @@
 [project]
 name = "key-rate-api"
 version = "0.1.0"
-requires-python = ">=3.13"
+requires-python = ">=3.13,<3.14"
 dependencies = [
-    "alembic>=1.14.0",
+    "alembic>=1.20.1",
+    "fastapi>=0.168.1",
+    "uvicorn>=0.58.0",
+    "email-validator>=2.4.0",
+    "python-multipart>=0.0.34",
     "psycopg[binary]>=3.2.0",
-    "pydantic-settings>=2.6.0",
-    "sqlalchemy>=2.0.36",
+    "pwdlib[argon2]>=0.4.2",
+    "pydantic-settings>=2.16.4",
+    "pyjwt>=2.15.1",
+    "sqlalchemy>=2.1.10",
+    "joblib==1.6.0",
+    "numpy==2.5.5",
+    "pandas==3.1.0",
+    "scikit-learn==1.9.1",
 ]
 
 [dependency-groups]
 dev = [
-    "pytest>=8.3.0",
+    "httpx2>=2.18.1",
+    "pytest>=9.2.0",
+    "mypy>=1.19",
+    "ruff>=0.14",
 ]
+
+[tool.ruff]
+include = ["app/**/*.py", "scripts/**/*.py", "migrations/**/*.py", "tests/**/*.py"]
+line-length = 100
+
+[tool.mypy]
+files = ["app", "scripts", "migrations", "tests"]
+exclude = ["^rosstat/"]
+plugins = ["pydantic.mypy"]
+check_untyped_defs = true
+
+[[tool.mypy.overrides]]
+module = ["pandas.*", "sklearn.*", "joblib.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

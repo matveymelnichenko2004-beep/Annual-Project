@@ -6,6 +6,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from app.db import SessionLocal
+from app.ml.model import ALGORITHM, ARTIFACT, FEATURE_COUNT, NAME, VERSION
 from app.repositories import model_versions
 
 
@@ -17,11 +18,11 @@ def seed() -> None:
 
         model_versions.create(
             db,
-            name="sgd_huber_rate_history",
-            version="1.0",
-            algorithm="SGDRegressor + Huber",
-            feature_count=21,
-            artifact_path="models/sgd_huber_rate_history.joblib",
+            name=NAME,
+            version=VERSION,
+            algorithm=ALGORITHM,
+            feature_count=FEATURE_COUNT,
+            artifact_path=ARTIFACT,
             macro_f1_train=0.689,
             macro_f1_test=0.771,
             is_active=True,

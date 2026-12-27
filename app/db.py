@@ -5,9 +5,10 @@ from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from app.config import settings
 
-
 engine = create_engine(
     settings.database_url,
+    pool_pre_ping=True,
+    connect_args={"connect_timeout": 3},
     pool_size=10,
     max_overflow=20,
 )

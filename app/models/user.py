@@ -1,8 +1,15 @@
+from typing import TYPE_CHECKING
+
 from sqlalchemy import String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db import Base
 from app.models.mixins import CreatedAtMixin, IdMixin, UpdatedAtMixin
+
+if TYPE_CHECKING:
+    from app.models.api_call import ApiCall
+    from app.models.auth_session import AuthSession
+    from app.models.prediction import Prediction
 
 
 class User(Base, IdMixin, CreatedAtMixin, UpdatedAtMixin):
